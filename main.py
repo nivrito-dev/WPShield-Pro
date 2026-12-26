@@ -47,7 +47,24 @@ def sector_menu(num,name):
         print(f"{R}[0] Back{X}\n")
         ch=input(f"{Y}[~] Choose an option: {X}").strip()
         if ch=="0": return
-        elif ch in ("1","2"): print(f"{Y}Coming soon...{X}")
+        elif ch in ("1","2"):
+            RUNNERS = {1: "sectors.wp_detection", 2: "sectors.core_version"}
+            if num in RUNNERS:
+                url = input(f"{Y}Target URL (0 = Back): {X}").strip()
+                if url == "0": continue
+                if not url.startswith("http"): url = "https://" + url
+                import importlib
+                run = importlib.import_module(RUNNERS[num]).run
+                from utils.session import clean_domain, save_sector
+                from report.generator import generate_reports
+                findings = run(url)
+                for f in findings:
+                    print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                    print(f"  {f['evidence']}")
+                data = save_sector(clean_domain(url), num, name, findings)
+                print(generate_reports(data, ch == "2"))
+            else:
+                print(f"{Y}Coming soon...{X}")
         else: print(f"{R}Invalid choice, try again.{X}")
 while True:
     menu()
