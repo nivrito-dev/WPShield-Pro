@@ -48,7 +48,7 @@ def sector_menu(num,name):
         ch=input(f"{Y}[~] Choose an option: {X}").strip()
         if ch=="0": return
         elif ch in ("1","2"):
-            RUNNERS = {1: "sectors.wp_detection", 2: "sectors.core_version"}
+            RUNNERS = {1: "sectors.wp_detection", 2: "sectors.core_version", 3: "sectors.theme_scanner", 4: "sectors.plugin_scanner", 5: "sectors.user_enum", 6: "sectors.login_security", 7: "sectors.xmlrpc_rest", 8: "sectors.sensitive_files", 9: "sectors.directory_uploads", 10: "sectors.headers_ssl", 11: "sectors.backup_exposure", 12: "sectors.malware_indicators", 13: "sectors.woocommerce", 14: "sectors.database_exposure"}
             if num in RUNNERS:
                 url = input(f"{Y}Target URL (0 = Back): {X}").strip()
                 if url == "0": continue
@@ -63,8 +63,29 @@ def sector_menu(num,name):
                     print(f"  {f['evidence']}")
                 data = save_sector(clean_domain(url), num, name, findings)
                 print(generate_reports(data, ch == "2"))
-            else:
-                print(f"{Y}Coming soon...{X}")
+            elif num in (15, 16):
+                url = input(f"{Y}Target URL (0 = Back): {X}").strip()
+                if url == "0": continue
+                if not url.startswith("http"): url = "https://" + url
+                import importlib
+                from utils.session import clean_domain, save_sector
+                from report.generator import generate_reports
+                domain = clean_domain(url); data = None
+                for sid in range(1, 15):
+                    print(f"{C}Scanning [{sid:02d}] {SECTORS[sid-1]}...{X}")
+                    run = importlib.import_module(RUNNERS[sid]).run
+                    findings = run(url)
+                    for f in findings:
+                        print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                    data = save_sector(domain, sid, SECTORS[sid-1], findings)
+                if num == 16:
+                    print(f"{C}Scanning Premium Extra...{X}")
+                    from sectors.premium_extra import run as prun
+                    findings = prun(url, domain)
+                    for f in findings:
+                        print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                    data = save_sector(domain, 16, "Premium Extra Checks", findings)
+                print(generate_reports(data, ch == "2"))
         else: print(f"{R}Invalid choice, try again.{X}")
 while True:
     menu()
