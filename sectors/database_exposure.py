@@ -8,19 +8,19 @@ def run(base):
             findings.append({'title_en':f'Database dump exposed: {path}','severity':'Critical',
                 'evidence':base + path + ' contains SQL content',
                 'solution_en':'Remove it immediately and rotate database credentials.',
-                'solution_bn':'এখনই সরাও আর database password বদলাও।',
-                'learning_bn':'Database dump মানেই সব user আর password hash ফাঁস।'})
+                'solution_bn':'ekhonoi sorao ar database password bodolao.',
+                'learning_bn':'Database dump manei sob user ar password hash fans.'})
     s2, _, _, html = fetch(base + '/?p=999999999')
     if 'error establishing a database connection' in html.lower() or 'wpdb' in html.lower():
         findings.append({'title_en':'Database error messages visible','severity':'Medium',
             'evidence':'Database error text found in page response',
             'solution_en':'Disable error display in production.',
-            'solution_bn':'Production-এ error দেখানো বন্ধ করো।',
-            'learning_bn':'Error message থেকে ভিতরের গঠন বোঝা যায়।'})
+            'solution_bn':'Production-e error dekhano bondh koro.',
+            'learning_bn':'Error message theke bhitorer gothon bojha jay.'})
     if not findings:
         findings.append({'title_en':'No database exposure found','severity':'Info',
             'evidence':'Checked common dump paths and error display',
             'solution_en':'Keep backups outside the web root.',
-            'solution_bn':'Backup web root-এর বাইরে রাখো।',
-            'learning_bn':'SQL লেখা মিলিয়ে তবেই dump ধরি, ভুল কমাতে।'})
+            'solution_bn':'Backup web root-er baire rakho.',
+            'learning_bn':'SQL lekha miliye tobei dump dhori, bhul komate.'})
     return findings

@@ -27,21 +27,21 @@ def run(base):
             'severity': 'Medium' if outdated else 'Info',
             'evidence': 'Version found in page source' + (', update available' if outdated else ', up to date'),
             'solution_en': 'Update WordPress core to the latest version after taking a full backup.' if outdated else 'Keep automatic updates enabled.',
-            'solution_bn': 'আগে full backup নিয়ে WordPress update করো।' if outdated else 'Auto update চালু রাখো।',
-            'learning_bn': 'পুরনো version মানেই জানা দুর্বলতা থাকতে পারে, attacker প্রথমে এটাই দেখে।'})
+            'solution_bn': 'age full backup niye WordPress update koro.' if outdated else 'Auto update chalu rakho.',
+            'learning_bn': 'purono version manei jana durbolota thakte pare, attacker prothome etai dekhe.'})
     else:
         findings.append({
             'title_en': 'WordPress version hidden',
             'severity': 'Info', 'evidence': 'No version found in generator tag or feed',
             'solution_en': 'Good practice. Keep it hidden.',
-            'solution_bn': 'ভালো অভ্যাস, লুকানোই রাখো।',
-            'learning_bn': 'Version লুকালে attacker-এর কাজ কঠিন হয়, তবে update-এর বিকল্প না।'})
+            'solution_bn': 'bhalo obhjas, lukanoi rakho.',
+            'learning_bn': 'Version lukale attacker-er kaj kothin hoy, tobe update-er bikolp na.'})
     s3, _, _, readme = fetch(base + '/readme.html')
     if s3 == 200 and 'WordPress' in readme:
         findings.append({
             'title_en': 'readme.html publicly accessible', 'severity': 'Low',
             'evidence': base + '/readme.html returned 200',
             'solution_en': 'Delete or block access to readme.html.',
-            'solution_bn': 'readme.html মুছে ফেলো বা access বন্ধ করো।',
-            'learning_bn': 'এই file version বলে দেয়, তাই সরিয়ে রাখা ভালো।'})
+            'solution_bn': 'readme.html muchhe felo ba access bondh koro.',
+            'learning_bn': 'ei file version bole dey, tai soriye rakha bhalo.'})
     return findings

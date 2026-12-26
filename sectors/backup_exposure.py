@@ -10,12 +10,12 @@ def run(base):
             findings.append({'title_en':f'Backup file exposed: {path}','severity':'Critical',
                 'evidence':f'{base+path} returned 200 ({ctype})',
                 'solution_en':'Remove the backup from the web root immediately.',
-                'solution_bn':'Backup এখনই web root থেকে সরাও।',
-                'learning_bn':'Backup হাতে পেলে পুরো site-এর তথ্য attacker-এর হাতে।'})
+                'solution_bn':'Backup ekhonoi web root theke sorao.',
+                'learning_bn':'Backup hate pele puro site-er tottho attacker-er hate.'})
     if not findings:
         findings.append({'title_en':'No exposed backups found','severity':'Info',
             'evidence':'Checked common backup file names',
             'solution_en':'Store backups outside the web root.',
-            'solution_bn':'Backup web root-এর বাইরে রাখো।',
-            'learning_bn':'HTML না হলে তবেই backup ধরি, যাতে ভুল report না হয়।'})
+            'solution_bn':'Backup web root-er baire rakho.',
+            'learning_bn':'HTML na hole tobei backup dhori, jate bhul report na hoy.'})
     return findings

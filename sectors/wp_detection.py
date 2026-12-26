@@ -19,14 +19,14 @@ def run(base):
             'severity': 'Info',
             'evidence': ', '.join(signals),
             'solution_en': 'No action needed. This confirms the audit scope.',
-            'solution_bn': 'কিছু করতে হবে না, এটা শুধু নিশ্চিত করে site-টা WordPress।',
-            'learning_bn': 'একটা signal-এ ভরসা না করে অনেকগুলো মিলিয়ে দেখলে ভুল কম হয়, এটাই confidence score।'})
+            'solution_bn': 'kichu korte hobe na, eta shudhu nishchit kore site-ta WordPress.',
+            'learning_bn': 'ekta signal-e bhorosa na kore onek gulo miliye dekhle bhul kom hoy, etai confidence score.'})
     else:
         findings.append({
             'title_en': 'WordPress not detected',
             'severity': 'Info',
             'evidence': f'Homepage status {status}, no WordPress signals found',
             'solution_en': 'Confirm the target URL with the client.',
-            'solution_bn': 'Client-এর কাছে সঠিক URL নিশ্চিত করো।',
-            'learning_bn': 'Signal না পেলে জোর করে WordPress ধরে নেওয়া যাবে না।'})
+            'solution_bn': 'Client-er kachhe sothik URL nishchit koro.',
+            'learning_bn': 'Signal na pele jor kore WordPress dhore newa jabe na.'})
     return findings

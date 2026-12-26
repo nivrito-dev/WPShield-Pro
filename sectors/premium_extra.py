@@ -16,33 +16,33 @@ def run(base, domain):
         findings.append({'title_en':'PHP version disclosed','severity':'Low',
             'evidence':'X-Powered-By: ' + lower['x-powered-by'],
             'solution_en':'Hide the X-Powered-By header.',
-            'solution_bn':'X-Powered-By header লুকাও।',
-            'learning_bn':'PHP version জানলে ওই version-এর দুর্বলতা খোঁজা যায়।'})
+            'solution_bn':'X-Powered-By header lukao.',
+            'learning_bn':'PHP version janle oi version-er durbolota khonja jay.'})
     m = re.search(r'jquery(?:\.min)?\.js\?ver=([0-9.]+)', html, re.I)
     if m and m.group(1) < '3.5':
         findings.append({'title_en':f'Outdated jQuery {m.group(1)}','severity':'Medium',
             'evidence':'Old jQuery version in homepage source',
             'solution_en':'Update WordPress and themes to load a current jQuery.',
-            'solution_bn':'WordPress ও theme update করে নতুন jQuery আনো।',
-            'learning_bn':'পুরনো JS library-তে জানা XSS দুর্বলতা থাকে।'})
+            'solution_bn':'WordPress o theme update kore notun jQuery ano.',
+            'learning_bn':'purono JS library-te jana XSS durbolota thake.'})
     spf = [r for r in txt_records(domain, domain) if 'v=spf1' in r]
     if not spf:
         findings.append({'title_en':'No SPF record found','severity':'Low',
             'evidence':'No v=spf1 TXT record for ' + domain,
             'solution_en':'Add an SPF record to reduce email spoofing.',
-            'solution_bn':'Email spoofing কমাতে SPF record যোগ করো।',
-            'learning_bn':'SPF না থাকলে অন্য কেউ তোমার domain থেকে email পাঠানোর ভান করতে পারে।'})
+            'solution_bn':'Email spoofing komate SPF record jog koro.',
+            'learning_bn':'SPF na thakole onj keu tomar domain theke email pathanor bhan korte pare.'})
     dmarc = txt_records(domain, '_dmarc.' + domain)
     if not dmarc:
         findings.append({'title_en':'No DMARC record found','severity':'Low',
             'evidence':'No TXT record at _dmarc.' + domain,
             'solution_en':'Add a DMARC record.',
-            'solution_bn':'DMARC record যোগ করো।',
-            'learning_bn':'DMARC email জালিয়াতি ধরতে সাহায্য করে।'})
+            'solution_bn':'DMARC record jog koro.',
+            'learning_bn':'DMARC email jaliyati dhorote sahajj kore.'})
     if not findings:
         findings.append({'title_en':'Premium extra checks passed','severity':'Info',
             'evidence':'PHP header, jQuery, SPF, DMARC checked',
             'solution_en':'Keep monitoring.',
-            'solution_bn':'নজর রাখো।',
-            'learning_bn':'Premium-এ site-এর বাইরের DNS পর্যন্ত দেখা হয়।'})
+            'solution_bn':'nojor rakho.',
+            'learning_bn':'Premium-e site-er bairer DNS porjont dekha hoy.'})
     return findings

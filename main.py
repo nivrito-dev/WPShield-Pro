@@ -39,6 +39,28 @@ def menu():
         print(C+"║"+" "*inner+"║"+X)
     print(C+"║ "+R+"[00] Exit".ljust(inner-2)+X+C+" ║"+X)
     print(C+"╚"+"═"*inner+"╝"+X)
+
+def ask_delay():
+    print(f"\n{C}Request delay (client site safety):{X}")
+    print(f"{W}[1] 0.2s  Fast (nijer site){X}")
+    print(f"{W}[2] 0.5s  Normal{X}")
+    print(f"{G}[3] 1s    Safe (client site, recommended){X}")
+    print(f"{G}[4] 2s    Very Safe (durbol hosting){X}")
+    print(f"{Y}[5] Custom (nije sekend dao){X}")
+    print(f"{R}[0] Back{X}\n")
+    ch = input(f"{Y}[~] Choose delay: {X}").strip()
+    delays = {"1":0.2, "2":0.5, "3":1.0, "4":2.0, "":1.0}
+    if ch == "0": return False
+    if ch == "5":
+        try: d = float(input(f"{Y}Seconds between requests: {X}").strip())
+        except ValueError: print(f"{R}Invalid number{X}"); return False
+    elif ch in delays: d = delays[ch]
+    else: print(f"{R}Invalid choice{X}"); return False
+    from utils.http import set_delay, reset_counter
+    set_delay(d); reset_counter()
+    print(f"{G}Delay set: {d}s between requests. GET only, no data changed.{X}\n")
+    return True
+
 def sector_menu(num,name):
     while True:
         print(f"\n{C}[{num:02d}] {name}{X}\n")
@@ -53,6 +75,7 @@ def sector_menu(num,name):
                 url = input(f"{Y}Target URL (0 = Back): {X}").strip()
                 if url == "0": continue
                 if not url.startswith("http"): url = "https://" + url
+                if not ask_delay(): continue
                 import importlib
                 run = importlib.import_module(RUNNERS[num]).run
                 from utils.session import clean_domain, save_sector
@@ -62,11 +85,12 @@ def sector_menu(num,name):
                     print(f"{G}[{f['severity']}] {f['title_en']}{X}")
                     print(f"  {f['evidence']}")
                 data = save_sector(clean_domain(url), num, name, findings)
-                print(generate_reports(data, ch == "2"))
+                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); print(generate_reports(data, ch == "2"))
             elif num in (15, 16):
                 url = input(f"{Y}Target URL (0 = Back): {X}").strip()
                 if url == "0": continue
                 if not url.startswith("http"): url = "https://" + url
+                if not ask_delay(): continue
                 import importlib
                 from utils.session import clean_domain, save_sector
                 from report.generator import generate_reports
@@ -85,7 +109,7 @@ def sector_menu(num,name):
                     for f in findings:
                         print(f"{G}[{f['severity']}] {f['title_en']}{X}")
                     data = save_sector(domain, 16, "Premium Extra Checks", findings)
-                print(generate_reports(data, ch == "2"))
+                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); print(generate_reports(data, ch == "2"))
         else: print(f"{R}Invalid choice, try again.{X}")
 while True:
     menu()
