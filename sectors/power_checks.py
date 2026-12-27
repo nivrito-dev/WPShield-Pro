@@ -119,6 +119,48 @@ def run(base, domain):
             'Certificate authority ullekh kore CAA record jog koro.',
             'CAA thakole onno keu tomar domain-er jonno certificate nite pare na.'))
 
+    # Weak CSP (only if present; missing headers are covered by Headers sector)
+    csp = lower.get('content-security-policy', '')
+    if csp:
+        weak = [w for w in ("'unsafe-inline'", "'unsafe-eval'", '*') if w in csp]
+        if weak:
+            findings.append(F('Weak Content-Security-Policy: ' + ', '.join(weak), 'Medium',
+                'CSP contains: ' + ', '.join(weak),
+                'Remove unsafe-inline/unsafe-eval and wildcards from CSP.',
+                'CSP theke unsafe-inline, unsafe-eval ar wildcard soriye felo.',
+                'Durbol CSP thakole XSS akromon atkano jay na.'))
+
+    # HTTP must redirect to HTTPS
+    sh, finalh, _, _ = fetch('http://' + domain + '/')
+    if sh == 200 and finalh.startswith('http://'):
+        findings.append(F('HTTP version does not redirect to HTTPS', 'Medium',
+            'http://' + domain + ' served content without redirect',
+            'Force a 301 redirect from HTTP to HTTPS.',
+            'HTTP theke HTTPS-e 301 redirect badhjotamulok koro.',
+            'HTTP khola thakole majhkhane keu tottho porte pare.'))
+
+    # TLS version and cipher
+    try:
+        import ssl, socket
+        ctx = ssl.create_default_context()
+        with socket.create_connection((domain, 443), timeout=8) as sock:
+            with ctx.wrap_socket(sock, server_hostname=domain) as ss:
+                tls = ss.version() or ''
+                cipher = (ss.cipher() or ('',))[0]
+        if tls in ('TLSv1', 'TLSv1.1', 'SSLv3'):
+            findings.append(F('Old TLS version in use: ' + tls, 'High',
+                'Server negotiated ' + tls,
+                'Disable TLS below 1.2 on the server.',
+                'Server-e TLS 1.2-er niche bondh koro.',
+                'Purono TLS diye encrypted tottho bhanga jay.'))
+        if any(w in cipher for w in ('RC4', 'DES', 'NULL', 'EXPORT', 'MD5')):
+            findings.append(F('Weak TLS cipher: ' + cipher, 'High',
+                'Negotiated cipher: ' + cipher,
+                'Disable weak ciphers on the server.',
+                'Durbol cipher bondh koro.', 'Durbol cipher mane tala thakleo chabi sohoj.'))
+    except Exception:
+        pass
+
     if not findings:
         findings.append(F('Power checks passed', 'Info',
             'Generator tag, pingback, cookies, mixed content, author leak, REST settings, install script, security.txt, robots.txt, SPF/DMARC/CAA checked',
