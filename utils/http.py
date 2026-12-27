@@ -1,4 +1,4 @@
-import urllib.request, urllib.error, time, gzip
+import urllib.request, urllib.error, time, zlib
 UA = {'User-Agent': 'WPShield-Pro/1.0 (authorized security audit)', 'Accept-Encoding': 'gzip'}
 DELAY = 0.5          # sekend, menu theke bodolano jabe
 MAX_REQUESTS = 300   # ek scan-e sorbochch request
@@ -33,7 +33,7 @@ def _fetch_raw(url, timeout=10):
         with urllib.request.urlopen(req, timeout=timeout) as r:
             raw = r.read(300000)
             if r.headers.get('Content-Encoding') == 'gzip':
-                try: raw = gzip.decompress(raw)
+                try: raw = zlib.decompressobj(31).decompress(raw)
                 except Exception: pass
             body = raw.decode('utf-8', 'ignore')
             return r.status, r.geturl(), dict(r.headers), body

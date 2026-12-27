@@ -32,6 +32,22 @@ SECTORS=[
 "User Enumeration","Login Security","XML-RPC & REST API","Sensitive Files",
 "Directory & Uploads","Headers & SSL","Backup Exposure","Malware Indicators",
 "WooCommerce Check","Database Exposure","Advanced Full Scan","Premium Full Scan","Reports"]
+def _sev_color(sev):
+    return {"Critical": R, "High": R, "Medium": Y, "Low": C, "Info": G}.get(sev, W)
+def _show_result(data, with_solution):
+    from report.generator import generate_reports
+    paths = generate_reports(data, with_solution)
+    try:
+        hist = json.load(open(f"sessions/{data['domain']}_history.json", encoding='utf-8'))
+        last = hist[-1]
+        print(f"\n{C}Security Score: {last['score']}/100 (Grade {last['grade']}){X}")
+    except Exception:
+        pass
+    if isinstance(paths, (tuple, list)):
+        for p in paths:
+            print(f"{G}Report saved: {p}{X}")
+    else:
+        print(paths)
 def cols(): return shutil.get_terminal_size().columns
 def center(text,color=W):
     print(" "*max(0,(cols()-len(text))//2)+color+text+X)
@@ -116,10 +132,10 @@ def sector_menu(num,name):
                 from report.generator import generate_reports
                 findings = run(url)
                 for f in findings:
-                    print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                    print(f"{_sev_color(f['severity'])}[{f['severity']}] {f['title_en']}{X}")
                     print(f"  {f['evidence']}")
                 data = save_sector(clean_domain(url), num, name, findings)
-                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); print(generate_reports(data, ch == "2"))
+                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); _show_result(data, ch == "2")
             elif num in (15, 16):
                 url = input(f"{Y}Target URL (0 = Back): {X}").strip()
                 if url == "0": continue
@@ -134,22 +150,22 @@ def sector_menu(num,name):
                     run = importlib.import_module(RUNNERS[sid]).run
                     findings = run(url)
                     for f in findings:
-                        print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                        print(f"{_sev_color(f['severity'])}[{f['severity']}] {f['title_en']}{X}")
                     data = save_sector(domain, sid, SECTORS[sid-1], findings)
                 print(f"{C}Scanning Power Checks...{X}")
                 from sectors.power_checks import run as power_run
                 findings = power_run(url, domain)
                 for f in findings:
-                    print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                    print(f"{_sev_color(f['severity'])}[{f['severity']}] {f['title_en']}{X}")
                 data = save_sector(domain, 15, "Power Checks", findings)
                 if num == 16:
                     print(f"{C}Scanning Premium Extra...{X}")
                     from sectors.premium_extra import run as prun
                     findings = prun(url, domain)
                     for f in findings:
-                        print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                        print(f"{_sev_color(f['severity'])}[{f['severity']}] {f['title_en']}{X}")
                     data = save_sector(domain, 16, "Premium Extra Checks", findings)
-                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); print(generate_reports(data, ch == "2"))
+                from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); _show_result(data, ch == "2")
         else: print(f"{R}Invalid choice, try again.{X}")
 def reports_menu():
     import os, glob, re
