@@ -1,6 +1,6 @@
 # WPShield-Pro
 
-![Version](https://img.shields.io/badge/version-1.2.0-green)
+![Version](https://img.shields.io/badge/version-1.3.0-green)
 ![Python](https://img.shields.io/badge/python-3.x-blue)
 ![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![Safety](https://img.shields.io/badge/requests-GET--only-brightgreen)
@@ -61,6 +61,11 @@ Install Python 3 and Git, then:
 ## Reports
 
 Use menu [17] Reports to view, download, delete or open reports in your browser. Reports are saved in the reports/ folder. The main menu also shows your recent score history per site, so you can see at a glance whether a site improved after fixes.
+
+## What's new in v1.3.0
+
+- Power Checks in Advanced/Premium scans: author username leak, REST settings exposure, install script, cookie flags, mixed content, generator/pingback/server disclosure, robots.txt leaks, security.txt, weak SPF (+all), DMARC p=none, missing CAA
+- Faster scans: duplicate requests are cached and gzip responses are supported
 
 ## What's new in v1.2.0
 

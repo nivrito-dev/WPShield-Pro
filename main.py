@@ -7,7 +7,7 @@ def _bye(sig, frame):
     raise SystemExit(0)
 signal.signal(signal.SIGINT, _bye)
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 import os, json
 def _history_lines():
     lines = []
@@ -136,6 +136,12 @@ def sector_menu(num,name):
                     for f in findings:
                         print(f"{G}[{f['severity']}] {f['title_en']}{X}")
                     data = save_sector(domain, sid, SECTORS[sid-1], findings)
+                print(f"{C}Scanning Power Checks...{X}")
+                from sectors.power_checks import run as power_run
+                findings = power_run(url, domain)
+                for f in findings:
+                    print(f"{G}[{f['severity']}] {f['title_en']}{X}")
+                data = save_sector(domain, 15, "Power Checks", findings)
                 if num == 16:
                     print(f"{C}Scanning Premium Extra...{X}")
                     from sectors.premium_extra import run as prun
