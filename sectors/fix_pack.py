@@ -51,6 +51,16 @@ def generate(domain):
     if has('No CAPTCHA'):
         manual.append(('SAFE', 'Login-e CAPTCHA', 'Plugin: "reCaptcha" ba security plugin theke login CAPTCHA chalu koro. Age test login kore dekho.'))
 
+
+    # --- baseline extra: https redirect, security.txt, login captcha ---
+    php.append("add_action('template_redirect', function(){ if (!is_ssl() && !is_admin()) { wp_safe_redirect('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], 301); exit; } });")
+    applied.append(('CAREFUL', 'HTTP theke HTTPS redirect (plugin diye)'))
+    php.append("add_action('init', function(){ if (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/.well-known/security.txt') !== false) { header('Content-Type: text/plain'); echo \"Contact: mailto:admin@\" . parse_url(home_url(), PHP_URL_HOST) . \"\\nExpires: \" . gmdate('Y-m-d', strtotime('+1 year')) . \"T00:00:00.000Z\\n\"; exit; } });")
+    applied.append(('SAFE', 'security.txt plugin diye serve'))
+    php.append(r"""add_action('login_form', function(){ $a = wp_rand(2,9); $b = wp_rand(2,9); echo '<p><label>Security question: ' . $a . ' + ' . $b . ' = ?<br><input type="number" name="wpshield_captcha" class="input" required></label></p><input type="hidden" name="wpshield_token" value="' . esc_attr(wp_hash($a + $b)) . '">'; });
+add_filter('authenticate', function($user, $username, $password){ if (empty($username)) return $user; $ans = isset($_POST['wpshield_captcha']) ? intval($_POST['wpshield_captcha']) : -1; $tok = isset($_POST['wpshield_token']) ? sanitize_text_field(wp_unslash($_POST['wpshield_token'])) : ''; if (!hash_equals(wp_hash($ans), $tok)) return new WP_Error('wpshield_captcha', 'Security question-er uttor bhul.'); return $user; }, 30, 3);""")
+    applied.append(('CAREFUL', 'Login-e math CAPTCHA (plugin diye)'))
+
     # --- .htaccess fixes ---
     header_map = {
         'Strict-Transport-Security': 'Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"',

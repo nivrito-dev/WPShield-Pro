@@ -18,7 +18,13 @@ def run(base):
             'solution_bn':'SSL bosiye HTTPS badhjotamulok koro.',
             'learning_bn':'HTTPS chhada sob tottho khola obosthay jay.'})
     for h, why in HEADERS.items():
-        if h.lower() not in lower:
+        if h == 'Content-Security-Policy' and h.lower() not in lower and 'content-security-policy-report-only' in lower:
+            findings.append({'title_en':'CSP in Report-Only mode','severity':'Info',
+                'evidence':'Content-Security-Policy-Report-Only present',
+                'solution_en':'After a week without breakage, switch to enforcing CSP.',
+                'solution_bn':'1 soptaho somossa na hole enforcing CSP chalu koro.',
+                'learning_bn':'Report-Only kichu bondho kore na, shudhu report dey. Pore enforcing korte hoy.'})
+        elif h.lower() not in lower:
             findings.append({'title_en':f'Missing security header: {h}','severity':'Low',
                 'evidence':why,
                 'solution_en':f'Add the {h} header via server config or a security plugin.',
