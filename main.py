@@ -113,56 +113,88 @@ def sector_menu(num,name):
         else: print(f"{R}Invalid choice, try again.{X}")
 def reports_menu():
     import os, glob, re
+    NL = chr(10)
     while True:
-        print(f"\n{C}[17] Reports{X}\n")
-        print(f"{W}[1] Client Report{X}\n")
-        print(f"{W}[2] Learning Report{X}\n")
-        print(f"{R}[0] Back{X}\n")
+        print()
+        print(f"{C}[17] Reports{X}")
+        print()
+        print(f"{W}[1] Client Report{X}")
+        print()
+        print(f"{W}[2] Learning Report{X}")
+        print()
+        print(f"{R}[0] Back{X}")
+        print()
         ch = input(f"{Y}[~] Choose an option: {X}").strip()
         if ch == "0": return
         if ch not in ("1", "2"):
             print(f"{R}Invalid choice, try again.{X}"); continue
         kind = "client" if ch == "1" else "learning"
-        files = sorted(glob.glob(f"reports/*_{kind}_report.*"), key=os.path.getmtime, reverse=True)
-        if not files:
-            print(f"{R}No {kind} report found. Run a scan first.{X}"); continue
-        print(f"\n{C}{kind.title()} Reports:{X}")
-        for i, f in enumerate(files, 1):
-            print(f"{W}[{i}] {os.path.basename(f)}{X}")
-        print(f"{R}[0] Back{X}\n")
-        pick = input(f"{Y}[~] Choose report: {X}").strip()
-        if not pick.isdigit() or not 1 <= int(pick) <= len(files):
-            if pick != "0": print(f"{R}Invalid choice.{X}")
-            continue
-        path = files[int(pick) - 1]
         while True:
-            print(f"\n{C}{os.path.basename(path)}{X}\n")
-            print(f"{G}[1] Download Report{X}\n")
-            print(f"{W}[2] View Report{X}\n")
-            print(f"{R}[0] Back{X}\n")
-            act = input(f"{Y}[~] Choose an option: {X}").strip()
-            if act == "0": break
-            elif act == "1":
-                dest_dir = os.path.expanduser("~/storage/downloads")
-                if not os.path.isdir(dest_dir): dest_dir = "/sdcard/Download"
-                try:
-                    os.makedirs(dest_dir, exist_ok=True)
-                    shutil.copy(path, dest_dir)
-                    print(f"{G}Downloaded to: {dest_dir}/{os.path.basename(path)}{X}")
-                except Exception as e:
-                    print(f"{R}Download failed: {e}{X}")
-                    print(f"{Y}Run termux-setup-storage once, then try again.{X}")
-            elif act == "2":
-                text = open(path, encoding="utf-8").read()
-                if path.endswith(".html"):
-                    text = re.sub(r"<style.*?</style>", "", text, flags=re.S)
-                    text = re.sub(r"<[^>]+>", "\n", text)
-                    text = re.sub(r"\n{3,}", "\n\n", text)
-                print("\n" + text)
-                input(f"{Y}Press Enter to continue...{X}")
-            else:
-                print(f"{R}Invalid choice, try again.{X}")
-
+            files = sorted(glob.glob(f"reports/*_{kind}_report.*"), key=os.path.getmtime, reverse=True)
+            if not files:
+                print(f"{R}No {kind} report found. Run a scan first.{X}"); break
+            print()
+            print(f"{C}{kind.title()} Reports:{X}")
+            for i, f in enumerate(files, 1):
+                print(f"{W}[{i}] {os.path.basename(f)}{X}")
+            print(f"{R}[0] Back{X}")
+            print()
+            pick = input(f"{Y}[~] Choose report: {X}").strip().lower()
+            if pick == "0": break
+            delete = pick.startswith("d")
+            num = pick[1:] if delete else pick
+            if not num.isdigit() or not 1 <= int(num) <= len(files):
+                print(f"{R}Invalid choice.{X}"); continue
+            path = files[int(num) - 1]
+            if delete:
+                sure = input(f"{R}Delete {os.path.basename(path)}? (y/n): {X}").strip().lower()
+                if sure == "y":
+                    os.remove(path); print(f"{G}Report deleted.{X}")
+                else:
+                    print(f"{Y}Delete cancelled.{X}")
+                continue
+            while True:
+                print()
+                print(f"{C}{os.path.basename(path)}{X}")
+                print()
+                print(f"{G}[1] Download Report{X}")
+                print()
+                print(f"{W}[2] View Report{X}")
+                print()
+                print(f"{R}[3] Delete Report{X}")
+                print()
+                print(f"{R}[0] Back{X}")
+                print()
+                act = input(f"{Y}[~] Choose an option: {X}").strip()
+                if act == "0": break
+                elif act == "1":
+                    dest_dir = os.path.expanduser("~/storage/downloads")
+                    if not os.path.isdir(dest_dir): dest_dir = "/sdcard/Download"
+                    try:
+                        os.makedirs(dest_dir, exist_ok=True)
+                        shutil.copy(path, dest_dir)
+                        print(f"{G}Downloaded to: {dest_dir}/{os.path.basename(path)}{X}")
+                    except Exception as e:
+                        print(f"{R}Download failed: {e}{X}")
+                        print(f"{Y}Run termux-setup-storage once, then try again.{X}")
+                elif act == "2":
+                    text = open(path, encoding="utf-8").read()
+                    if path.endswith(".html"):
+                        text = re.sub("<style.*?</style>", "", text, flags=re.S)
+                        text = re.sub("<[^>]+>", NL, text)
+                        while NL * 3 in text:
+                            text = text.replace(NL * 3, NL * 2)
+                    print()
+                    print(text)
+                    input(f"{Y}Press Enter to continue...{X}")
+                elif act == "3":
+                    sure = input(f"{R}Delete {os.path.basename(path)}? (y/n): {X}").strip().lower()
+                    if sure == "y":
+                        os.remove(path); print(f"{G}Report deleted.{X}"); break
+                    else:
+                        print(f"{Y}Delete cancelled.{X}")
+                else:
+                    print(f"{R}Invalid choice, try again.{X}")
 
 while True:
     menu()

@@ -1,0 +1,60 @@
+# WPShield-Pro
+
+A safe, GET-only WordPress security scanner that runs on Termux (Android) and any computer with Python 3. It never changes anything on the target site. Every scan produces a client report (English, TXT + HTML) and a learning report (Banglish), with a security score out of 100.
+
+## Install on Termux (first time)
+
+Open Termux and run these commands one by one:
+
+    pkg update -y
+    pkg install python git -y
+    termux-setup-storage
+    git clone https://github.com/nivrito-dev/WPShield-Pro.git
+    cd WPShield-Pro
+    python main.py
+
+That is all. No extra Python packages are needed, the tool uses only the Python standard library.
+
+## Run it again later
+
+    cd ~/WPShield-Pro
+    python main.py
+
+## Update to the latest version
+
+    cd ~/WPShield-Pro
+    git pull
+    python main.py
+
+## Install on Windows / Linux / macOS
+
+Install Python 3 and Git, then:
+
+    git clone https://github.com/nivrito-dev/WPShield-Pro.git
+    cd WPShield-Pro
+    python main.py
+
+## What it checks
+
+- WordPress detection and core version (compared with wordpress.org)
+- Theme and plugins, including outdated versions
+- Username exposure via REST API, author archive and sitemap
+- Login page and CAPTCHA, XML-RPC and REST API namespaces
+- Sensitive files, directory listing, backup and database exposure
+- Security headers, HTTPS and SSL certificate expiry
+- Malware indicators and WooCommerce
+- Advanced and Premium full scans
+
+## Safety
+
+- GET requests only, no login attempts, no data is changed
+- Adjustable delay between requests to protect weak hosting
+- Only scan websites you own or have permission to test
+
+## Reports
+
+Use menu [17] Reports to view, download or delete client and learning reports. Reports are saved in the reports/ folder.
+
+## Author
+
+GitHub: https://github.com/nivrito-dev
