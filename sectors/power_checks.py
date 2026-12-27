@@ -53,15 +53,6 @@ def run(base, domain):
                 'Sob resource HTTPS diye load koro.',
                 'HTTP resource diye page-er nirapotta bhenge jay, browser warning dey.'))
 
-    # Author username leak via ?author=1
-    s2, final2, _, _ = fetch(base + '/?author=1')
-    m2 = re.search(r'/author/([^/]+)/?', final2)
-    if m2:
-        findings.append(F(f'Username leaked via author archive: {m2.group(1)}', 'Medium',
-            '/?author=1 redirects to ' + final2,
-            'Block author enumeration or use a display name different from the username.',
-            'Author enumeration bondh koro, username theke alada display name rakho.',
-            'Username jana thakle shudhu password bhangai baki thake.'))
 
     # REST settings must not be public
     s3, _, _, body3 = fetch(base + '/wp-json/wp/v2/settings')
