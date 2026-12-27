@@ -1,6 +1,6 @@
 # WPShield-Pro
 
-![Version](https://img.shields.io/badge/version-1.5.0-green)
+![Version](https://img.shields.io/badge/version-1.6.0-green)
 ![Python](https://img.shields.io/badge/python-3.x-blue)
 ![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![Safety](https://img.shields.io/badge/requests-GET--only-brightgreen)

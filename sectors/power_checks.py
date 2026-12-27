@@ -129,6 +129,49 @@ def run(base, domain):
     except Exception:
         pass
 
+    # oEmbed author leak
+    import urllib.parse as _up
+    so, _, _, bodyo = fetch(base + '/wp-json/oembed/1.0/embed?url=' + _up.quote(base, safe=''))
+    if so == 200 and '"author_name"' in bodyo:
+        findings.append(F('Author name leaked via oEmbed', 'Low',
+            'oEmbed response contains author_name',
+            'Disable oEmbed discovery or author data.',
+            'oEmbed author tottho bondho koro.',
+            'oEmbed diyeo lekhoker nam jana jay.'))
+    # Media endpoint author ids
+    sm, _, _, bodym = fetch(base + '/wp-json/wp/v2/media?per_page=1')
+    if sm == 200 and '"author"' in bodym:
+        findings.append(F('Media endpoint exposes author IDs', 'Low',
+            '/wp-json/wp/v2/media returns author field',
+            'Restrict media endpoint fields for guests.',
+            'Guest-der jonno media endpoint simito koro.',
+            'Author id theke username khonjar poth khule jay.'))
+    # TRACE method
+    try:
+        req = urllib.request.Request(base, method='TRACE', headers={'User-Agent': 'WPShield-Pro/1.0'})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            if r.status == 200:
+                findings.append(F('HTTP TRACE method enabled', 'Medium',
+                    'TRACE request returned 200',
+                    'Disable TRACE on the server.',
+                    'Server-e TRACE method bondh koro.',
+                    'TRACE diye cookie churi-te sahajjo hote pare (XST).'))
+    except Exception:
+        pass
+    # DNSSEC
+    try:
+        url = f'https://cloudflare-dns.com/dns-query?name={domain}&type=A&do=1'
+        req = urllib.request.Request(url, headers={'accept': 'application/dns-json'})
+        data = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        if not data.get('AD'):
+            findings.append(F('DNSSEC not enabled', 'Info',
+                'DNS response has no AD flag',
+                'Enable DNSSEC at your registrar/DNS host.',
+                'Registrar/DNS host theke DNSSEC chalu koro.',
+                'DNSSEC thakole jal DNS uttor dhora pore.'))
+    except Exception:
+        pass
+
     if not findings:
         findings.append(F('Power checks passed', 'Info',
             'Generator tag, pingback, cookies, mixed content, author leak, REST settings, install script, security.txt, robots.txt, SPF/DMARC/CAA checked',
