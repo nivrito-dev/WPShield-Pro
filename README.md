@@ -1,6 +1,6 @@
 # WPShield-Pro
 
-![Version](https://img.shields.io/badge/version-1.4.0-green)
+![Version](https://img.shields.io/badge/version-1.5.0-green)
 ![Python](https://img.shields.io/badge/python-3.x-blue)
 ![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![Safety](https://img.shields.io/badge/requests-GET--only-brightgreen)
@@ -61,6 +61,12 @@ Install Python 3 and Git, then:
 ## Reports
 
 Use menu [17] Reports to view, download, delete or open reports in your browser. Reports are saved in the reports/ folder. The main menu also shows your recent score history per site, so you can see at a glance whether a site improved after fixes.
+
+## What's new in v1.5.0
+
+- Fix Pack sector [18]: turns scan findings into ready-to-apply safe fix files (mu-plugin, .htaccess additions, wp-config additions, security.txt) plus a Bangla fix report and manual steps
+- Safety first: nothing is changed on the client site; every fix is labelled SAFE or CAREFUL, with backup-first instructions and undo steps (delete the mu-plugin file to revert)
+- Fix Pack is also generated automatically after every scan, next to the problem report
 
 ## What's new in v1.4.0
 

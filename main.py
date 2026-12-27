@@ -7,7 +7,7 @@ def _bye(sig, frame):
     raise SystemExit(0)
 signal.signal(signal.SIGINT, _bye)
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 import os, json
 def _history_lines():
     lines = []
@@ -31,7 +31,7 @@ SECTORS=[
 "WP Detection","Core Version","Theme Scanner","Plugin Scanner",
 "User Enumeration","Login Security","XML-RPC & REST API","Sensitive Files",
 "Directory & Uploads","Headers & SSL","Backup Exposure","Malware Indicators",
-"WooCommerce Check","Database Exposure","Advanced Full Scan","Premium Full Scan","Reports"]
+"WooCommerce Check","Database Exposure","Advanced Full Scan","Premium Full Scan","Reports","Fix Pack (Safe)"]
 def _sev_color(sev):
     return {"Critical": R, "High": R, "Medium": Y, "Low": C, "Info": G}.get(sev, W)
 def _show_result(data, with_solution):
@@ -48,6 +48,13 @@ def _show_result(data, with_solution):
             print(f"{G}Report saved: {p}{X}")
     else:
         print(paths)
+    try:
+        from sectors.fix_pack import generate as _fixgen
+        _result, _err = _fixgen(data['domain'])
+        if _result:
+            print(f"{G}Fix Pack ready: {_result[1]} (menu 18 thekeo pabe){X}")
+    except Exception:
+        pass
 def cols(): return shutil.get_terminal_size().columns
 def center(text,color=W):
     print(" "*max(0,(cols()-len(text))//2)+color+text+X)
@@ -275,12 +282,48 @@ def reports_menu():
                 else:
                     print(f"{R}Invalid choice, try again.{X}")
 
+def fix_menu():
+    import glob
+    while True:
+        domains = [os.path.basename(f)[:-5] for f in sorted(glob.glob("sessions/*.json"))
+                   if not f.endswith("_history.json")]
+        print(f"\n{C}[18] Fix Pack (Safe) - somossar somadhan file toiri{X}\n")
+        if not domains:
+            print(f"{R}Age Premium Full Scan (16) chalao.{X}"); return
+        for i, d in enumerate(domains, 1):
+            print(f"{W}[{i}] {d}{X}")
+        print(f"{R}[0] Back{X}\n")
+        ch = input(f"{Y}[~] Kon site-er fix pack? {X}").strip()
+        if ch == "0": return
+        if not ch.isdigit() or not 1 <= int(ch) <= len(domains):
+            print(f"{R}Invalid choice.{X}"); continue
+        from sectors.fix_pack import generate
+        result, err = generate(domains[int(ch) - 1])
+        if err:
+            print(f"{R}{err}{X}"); continue
+        folder, zpath, applied, manual = result
+        print(f"\n{G}Fix Pack toiri: {zpath}{X}")
+        for lv, nm in applied:
+            print(f"{G if lv == 'SAFE' else Y}[{lv}] {nm}{X}")
+        for lv, nm, _ in manual:
+            print(f"{G if lv == 'SAFE' else Y}[{lv}] (manual) {nm}{X}")
+        print(f"{C}Age 00-START-HERE-BN.txt poro. Backup chhara kichu bosabe na.{X}")
+        dl = input(f"{Y}Download folder-e zip pathabe? (y/n): {X}").strip().lower()
+        if dl == "y":
+            dest = os.path.expanduser("~/storage/downloads")
+            if not os.path.isdir(dest): dest = "/sdcard/Download"
+            try:
+                os.makedirs(dest, exist_ok=True); shutil.copy(zpath, dest)
+                print(f"{G}Downloaded: {dest}/{os.path.basename(zpath)}{X}")
+            except Exception as e:
+                print(f"{R}Download failed: {e}{X}")
+
 while True:
     menu()
     ch=input(f"{Y}[~] Choose an option: {X}").strip()
     if ch in ("0","00"):
         print(f"{R}Bye!{X}"); break
     elif ch.isdigit() and 1<=int(ch)<=len(SECTORS):
-        reports_menu() if int(ch) == 17 else sector_menu(int(ch),SECTORS[int(ch)-1])
+        reports_menu() if int(ch) == 17 else fix_menu() if int(ch) == 18 else sector_menu(int(ch),SECTORS[int(ch)-1])
     else:
         print(f"{R}Invalid choice, try again.{X}")
