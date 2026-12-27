@@ -6,6 +6,38 @@ def _bye(sig, frame):
     print(f"{R}Bye!{X}")
     raise SystemExit(0)
 signal.signal(signal.SIGINT, _bye)
+
+VERSION = "1.2.0"
+import os, json, threading, re, urllib.request
+_update = {"msg": ""}
+def _check_update():
+    try:
+        url = "https://raw.githubusercontent.com/nivrito-dev/WPShield-Pro/main/main.py"
+        data = urllib.request.urlopen(url, timeout=4).read().decode("utf-8", "ignore")
+        m = re.search(r'VERSION\s*=\s*"([0-9.]+)"', data)
+        if m and tuple(map(int, m.group(1).split("."))) > tuple(map(int, VERSION.split("."))):
+            _update["msg"] = f"Update available: v{m.group(1)}  (git pull diye update koro)"
+    except Exception:
+        pass
+threading.Thread(target=_check_update, daemon=True).start()
+def _history_lines():
+    lines = []
+    try:
+        for f in sorted(os.listdir("sessions")):
+            if f.endswith("_history.json"):
+                h = json.load(open(os.path.join("sessions", f), encoding="utf-8"))
+                if h:
+                    last = h[-3:]
+                    trend = " -> ".join(str(x["score"]) for x in last)
+                    arrow = ""
+                    if len(h) > 1:
+                        d = h[-1]["score"] - h[-2]["score"]
+                        arrow = f"  (+{d})" if d > 0 else (f"  ({d})" if d < 0 else "  (=)")
+                    lines.append(f"{f[:-13]}: {trend}/100{arrow}")
+    except Exception:
+        pass
+    return lines
+
 SECTORS=[
 "WP Detection","Core Version","Theme Scanner","Plugin Scanner",
 "User Enumeration","Login Security","XML-RPC & REST API","Sensitive Files",
@@ -26,7 +58,7 @@ def banner():
     for color,line in rows:
         center("".join(ch*2 for ch in line),color)
     print()
-    center("S H I E L D - P R O   v1.1.0",C)
+    center(f"S H I E L D - P R O   v{VERSION}",C)
     center("-"*44,C)
     center("Github: github.com/nivrito-dev",G)
     center("Made For WordPress Security",M)
@@ -37,7 +69,7 @@ def menu():
     banner()
     box=cols()-2; inner=box-2; col=(inner-2)//2
     print(C+"╔"+"═"*inner+"╗"+X)
-    print(C+"║"+G+"WPShield-Pro v1.1.0 - SELECT SECTOR".center(inner)+C+"║"+X)
+    print(C+"║"+G+f"WPShield-Pro v{VERSION} - SELECT SECTOR".center(inner)+C+"║"+X)
     print(C+"╠"+"═"*inner+"╣"+X)
     for i in range(0,len(SECTORS),2):
         l=f"[{i+1:02d}] {SECTORS[i]}"; r=f"[{i+2:02d}] {SECTORS[i+1]}" if i+1 < len(SECTORS) else ""
@@ -46,6 +78,14 @@ def menu():
         print(C+"║"+" "*inner+"║"+X)
     print(C+"║ "+R+"[00] Exit".ljust(inner-2)+X+C+" ║"+X)
     print(C+"╚"+"═"*inner+"╝"+X)
+    if _update["msg"]:
+        center(_update["msg"], Y)
+    hist = _history_lines()
+    if hist:
+        print()
+        center("Score History (last scans)", C)
+        for line in hist[:5]:
+            center(line, G if "(+" in line else (R if "(-" in line else W))
 
 def ask_delay():
     print(f"\n{C}Request delay (client site safety):{X}")

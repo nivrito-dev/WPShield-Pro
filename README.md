@@ -1,5 +1,10 @@
 # WPShield-Pro
 
+![Version](https://img.shields.io/badge/version-1.2.0-green)
+![Python](https://img.shields.io/badge/python-3.x-blue)
+![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+![Safety](https://img.shields.io/badge/requests-GET--only-brightgreen)
+
 A safe, GET-only WordPress security scanner that runs on Termux (Android) and any computer with Python 3. It never changes anything on the target site. Every scan produces a client report (English, TXT + HTML) and a learning report (Banglish), with a security score out of 100.
 
 ![WPShield-Pro main menu](screenshot.jpg)
@@ -55,7 +60,14 @@ Install Python 3 and Git, then:
 
 ## Reports
 
-Use menu [17] Reports to view, download or delete client and learning reports. Reports are saved in the reports/ folder.
+Use menu [17] Reports to view, download, delete or open reports in your browser. Reports are saved in the reports/ folder. The main menu also shows your recent score history per site, so you can see at a glance whether a site improved after fixes.
+
+## What's new in v1.2.0
+
+- Automatic update check: the menu tells you when a newer version is on GitHub
+- Score history on the main menu: last scores per site with up/down change
+- Open HTML client reports directly in the browser from menu [17]
+- Clean Ctrl+C exit and a clear screen on the main menu
 
 ## Author
 
