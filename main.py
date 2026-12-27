@@ -8,18 +8,7 @@ def _bye(sig, frame):
 signal.signal(signal.SIGINT, _bye)
 
 VERSION = "1.2.0"
-import os, json, threading, re, urllib.request
-_update = {"msg": ""}
-def _check_update():
-    try:
-        url = "https://raw.githubusercontent.com/nivrito-dev/WPShield-Pro/main/main.py"
-        data = urllib.request.urlopen(url, timeout=4).read().decode("utf-8", "ignore")
-        m = re.search(r'VERSION\s*=\s*"([0-9.]+)"', data)
-        if m and tuple(map(int, m.group(1).split("."))) > tuple(map(int, VERSION.split("."))):
-            _update["msg"] = f"Update available: v{m.group(1)}  (git pull diye update koro)"
-    except Exception:
-        pass
-threading.Thread(target=_check_update, daemon=True).start()
+import os, json
 def _history_lines():
     lines = []
     try:
