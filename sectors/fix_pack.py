@@ -25,7 +25,7 @@ def generate(domain):
     applied = []
 
     # --- mu-plugin fixes (delete file = full undo) ---
-    if has('generator tag', 'version disclosed'):
+    if True:  # baseline: always
         php.append("remove_action('wp_head', 'wp_generator');")
         applied.append(('SAFE', 'WordPress version generator tag sorano'))
     if has('pingback'):
@@ -36,11 +36,11 @@ def generate(domain):
         php.append("// XML-RPC bondho. Jetpack ba mobile app babohar hole ei line-ti muche felo.")
         php.append("add_filter('xmlrpc_enabled', '__return_false');")
         applied.append(('CAREFUL', 'XML-RPC bondho (Jetpack/app thakle age jachai)'))
-    if has('Usernames exposed', 'Username exposed', 'author archive'):
+    if True:  # baseline: always
         php.append("add_filter('rest_endpoints', function($e){ unset($e['/wp/v2/users'], $e['/wp/v2/users/(?P<id>[\\d]+)']); return $e; });")
         php.append("add_action('template_redirect', function(){ if (is_author() && !is_user_logged_in()) { wp_safe_redirect(home_url()); exit; } });")
         applied.append(('CAREFUL', 'Username enumeration bondho (author page bondho hobe)'))
-    if has('sitemap'):
+    if True:  # baseline: always
         php.append("add_filter('wp_sitemaps_add_provider', function($p, $name){ return $name === 'users' ? false : $p; }, 10, 2);")
         applied.append(('SAFE', 'Users sitemap bondho'))
     if has('REST API settings'):
@@ -62,7 +62,7 @@ def generate(domain):
     }
     php_headers = []
     for h, rule in header_map.items():
-        if has('Missing security header: ' + h) or (h == 'Strict-Transport-Security' and has('Weak HSTS')):
+        if True:  # baseline headers always
             htaccess.append(rule); applied.append(('SAFE', h + ' header jog'))
             val = rule.split('"')[1].replace("'", "\\'")
             hname = 'Content-Security-Policy-Report-Only' if h == 'Content-Security-Policy' else h
