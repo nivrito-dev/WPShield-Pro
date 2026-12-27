@@ -170,6 +170,8 @@ def reports_menu():
                 print()
                 print(f"{R}[3] Delete Report{X}")
                 print()
+                print(f"{C}[4] Open in Browser{X}")
+                print()
                 print(f"{R}[0] Back{X}")
                 print()
                 act = input(f"{Y}[~] Choose an option: {X}").strip()
@@ -200,6 +202,27 @@ def reports_menu():
                         os.remove(path); print(f"{G}Report deleted.{X}"); break
                     else:
                         print(f"{Y}Delete cancelled.{X}")
+                elif act == "4":
+                    import subprocess, threading, urllib.parse
+                    from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+                    folder = os.path.dirname(os.path.abspath(path))
+                    def handler(*a, **k):
+                        return SimpleHTTPRequestHandler(*a, directory=folder, **k)
+                    try:
+                        srv = ThreadingHTTPServer(("127.0.0.1", 8765), handler)
+                        threading.Thread(target=srv.serve_forever, daemon=True).start()
+                    except OSError:
+                        pass
+                    url = "http://127.0.0.1:8765/" + urllib.parse.quote(os.path.basename(path))
+                    opened = False
+                    for cmd in (["termux-open-url", url], ["xdg-open", url]):
+                        try:
+                            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            opened = True; break
+                        except Exception:
+                            pass
+                    print(f"{G}Opening: {url}{X}" if opened else f"{Y}Open this in browser: {url}{X}")
+                    print(f"{Y}Keep WPShield running while viewing.{X}")
                 else:
                     print(f"{R}Invalid choice, try again.{X}")
 
