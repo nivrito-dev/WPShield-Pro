@@ -32,6 +32,26 @@ def run(base):
             'solution_bn':'Server version lukao.',
             'learning_bn':'Version janle oi version-er durbolota khonja sohoj hoy.'})
     if final.startswith('https://'):
+        try:
+            import ssl, socket
+            from urllib.parse import urlparse
+            from datetime import datetime, timezone
+            host = urlparse(final).hostname
+            ctx = ssl.create_default_context()
+            with socket.create_connection((host, 443), timeout=10) as sock:
+                with ctx.wrap_socket(sock, server_hostname=host) as ss:
+                    cert = ss.getpeercert()
+            expiry = datetime.strptime(cert['notAfter'], '%b %d %H:%M:%S %Y %Z').replace(tzinfo=timezone.utc)
+            days = (expiry - datetime.now(timezone.utc)).days
+            sev = 'High' if days < 7 else 'Medium' if days < 30 else 'Info'
+            findings.append({'title_en':f'SSL certificate expires in {days} days','severity':sev,
+                'evidence':'Certificate expiry: ' + cert['notAfter'],
+                'solution_en':'Enable auto-renewal for the SSL certificate.' if days < 30 else 'No action needed. Keep auto-renewal on.',
+                'solution_bn':'SSL auto-renew chalu rakho.',
+                'learning_bn':'Meyad sesh hole browser visitor-ke sotorko kore, biswas nosto hoy.'})
+        except Exception:
+            pass
+    if final.startswith('https://'):
         import re as _re
         mixed = _re.findall(r'(?:src|href)=["\']http://[^"\']+', body)
         if mixed:
