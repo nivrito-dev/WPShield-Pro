@@ -1,5 +1,11 @@
 import shutil
 R="\033[91m"; Y="\033[93m"; G="\033[92m"; C="\033[96m"; M="\033[95m"; W="\033[97m"; X="\033[0m"
+import signal
+def _bye(sig, frame):
+    print()
+    print(f"{R}Bye!{X}")
+    raise SystemExit(0)
+signal.signal(signal.SIGINT, _bye)
 SECTORS=[
 "WP Detection","Core Version","Theme Scanner","Plugin Scanner",
 "User Enumeration","Login Security","XML-RPC & REST API","Sensitive Files",
@@ -27,6 +33,7 @@ def banner():
     center("-"*44,C)
     print()
 def menu():
+    print(chr(27) + "[2J" + chr(27) + "[H", end="")
     banner()
     box=cols()-2; inner=box-2; col=(inner-2)//2
     print(C+"╔"+"═"*inner+"╗"+X)
