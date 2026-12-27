@@ -54,6 +54,7 @@ def generate(domain):
         'X-Content-Type-Options': 'Header always set X-Content-Type-Options "nosniff"',
         'X-Frame-Options': 'Header always set X-Frame-Options "SAMEORIGIN"',
         'Referrer-Policy': 'Header always set Referrer-Policy "strict-origin-when-cross-origin"',
+        'Content-Security-Policy': 'Header set Content-Security-Policy-Report-Only "default-src \'self\'; img-src \'self\' data: https:; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'"',
         'Permissions-Policy': 'Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"',
     }
     php_headers = []
