@@ -8,6 +8,14 @@ CHECKS = [
     ('/.git/config', '[core]', 'High', '.git config exposed'),
     ('/phpinfo.php', 'PHP Version', 'Medium', 'phpinfo.php exposed'),
     ('/.svn/entries', 'dir', 'Medium', '.svn folder exposed'),
+    ('/wp-config.php.save', 'DB_PASSWORD', 'Critical', 'wp-config save copy exposed'),
+    ('/wp-config.bak', 'DB_PASSWORD', 'Critical', 'wp-config.bak exposed'),
+    ('/.env.bak', '=', 'Critical', '.env backup exposed'),
+    ('/error_log', 'PHP', 'High', 'error_log exposed'),
+    ('/wp-content/error_log', 'PHP', 'High', 'wp-content error_log exposed'),
+    ('/.htaccess.bak', 'RewriteEngine', 'Medium', '.htaccess backup exposed'),
+    ('/composer.json', 'require', 'Low', 'composer.json exposed'),
+    ('/.DS_Store', 'Bud1', 'Low', '.DS_Store exposed'),
     ('/wp-config-sample.php', 'DB_NAME', 'Low', 'wp-config-sample.php present'),
 ]
 def run(base):
@@ -22,7 +30,7 @@ def run(base):
                 'learning_bn':'ei file gulote database password-er moto gopon tottho thake.'})
     if not findings:
         findings.append({'title_en':'No sensitive files exposed','severity':'Info',
-            'evidence':'Checked wp-config backups, .env, debug.log, .git, .svn, phpinfo, sample config',
+            'evidence':'Checked wp-config backups, .env, debug.log, error logs, .git, .svn, phpinfo, composer.json, .DS_Store, sample config',
             'solution_en':'Good practice. Keep checking after changes.',
             'solution_bn':'bhalo, poribortoner por abar check koro.',
             'learning_bn':'shudhu status 200 na dekhe bhitorer lekha miliye dekhle bhul report kome.'})
