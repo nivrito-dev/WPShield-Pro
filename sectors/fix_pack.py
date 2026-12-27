@@ -64,7 +64,7 @@ def generate(domain):
     for h, rule in header_map.items():
         if has('Missing security header: ' + h) or (h == 'Strict-Transport-Security' and has('Weak HSTS')):
             htaccess.append(rule); applied.append(('SAFE', h + ' header jog'))
-            val = rule.split('"')[1]
+            val = rule.split('"')[1].replace("'", "\\'")
             hname = 'Content-Security-Policy-Report-Only' if h == 'Content-Security-Policy' else h
             php_headers.append(f"header('{hname}: {val}');")
     if has('Missing security header: Content-Security-Policy', 'Weak Content-Security'):
