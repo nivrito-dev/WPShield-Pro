@@ -4,7 +4,7 @@ SECTORS=[
 "WP Detection","Core Version","Theme Scanner","Plugin Scanner",
 "User Enumeration","Login Security","XML-RPC & REST API","Sensitive Files",
 "Directory & Uploads","Headers & SSL","Backup Exposure","Malware Indicators",
-"WooCommerce Check","Database Exposure","Advanced Full Scan","Premium Full Scan"]
+"WooCommerce Check","Database Exposure","Advanced Full Scan","Premium Full Scan","Reports"]
 def cols(): return shutil.get_terminal_size().columns
 def center(text,color=W):
     print(" "*max(0,(cols()-len(text))//2)+color+text+X)
@@ -33,7 +33,7 @@ def menu():
     print(C+"║"+G+"WPShield-Pro v1.0.0 - SELECT SECTOR".center(inner)+C+"║"+X)
     print(C+"╠"+"═"*inner+"╣"+X)
     for i in range(0,len(SECTORS),2):
-        l=f"[{i+1:02d}] {SECTORS[i]}"; r=f"[{i+2:02d}] {SECTORS[i+1]}"
+        l=f"[{i+1:02d}] {SECTORS[i]}"; r=f"[{i+2:02d}] {SECTORS[i+1]}" if i+1 < len(SECTORS) else ""
         lc=G if "Full" in l else W; rc=G if "Full" in r else W
         print(C+"║ "+lc+l.ljust(col)+X+rc+r.ljust(inner-col-2)+X+C+" ║"+X)
         print(C+"║"+" "*inner+"║"+X)
@@ -111,12 +111,65 @@ def sector_menu(num,name):
                     data = save_sector(domain, 16, "Premium Extra Checks", findings)
                 from utils.http import request_count; print(f"{C}Total requests sent: {request_count()}{X}"); print(generate_reports(data, ch == "2"))
         else: print(f"{R}Invalid choice, try again.{X}")
+def reports_menu():
+    import os, glob, re
+    while True:
+        print(f"\n{C}[17] Reports{X}\n")
+        print(f"{W}[1] Client Report{X}\n")
+        print(f"{W}[2] Learning Report{X}\n")
+        print(f"{R}[0] Back{X}\n")
+        ch = input(f"{Y}[~] Choose an option: {X}").strip()
+        if ch == "0": return
+        if ch not in ("1", "2"):
+            print(f"{R}Invalid choice, try again.{X}"); continue
+        kind = "client" if ch == "1" else "learning"
+        files = sorted(glob.glob(f"reports/*_{kind}_report.*"), key=os.path.getmtime, reverse=True)
+        if not files:
+            print(f"{R}No {kind} report found. Run a scan first.{X}"); continue
+        print(f"\n{C}{kind.title()} Reports:{X}")
+        for i, f in enumerate(files, 1):
+            print(f"{W}[{i}] {os.path.basename(f)}{X}")
+        print(f"{R}[0] Back{X}\n")
+        pick = input(f"{Y}[~] Choose report: {X}").strip()
+        if not pick.isdigit() or not 1 <= int(pick) <= len(files):
+            if pick != "0": print(f"{R}Invalid choice.{X}")
+            continue
+        path = files[int(pick) - 1]
+        while True:
+            print(f"\n{C}{os.path.basename(path)}{X}\n")
+            print(f"{G}[1] Download Report{X}\n")
+            print(f"{W}[2] View Report{X}\n")
+            print(f"{R}[0] Back{X}\n")
+            act = input(f"{Y}[~] Choose an option: {X}").strip()
+            if act == "0": break
+            elif act == "1":
+                dest_dir = os.path.expanduser("~/storage/downloads")
+                if not os.path.isdir(dest_dir): dest_dir = "/sdcard/Download"
+                try:
+                    os.makedirs(dest_dir, exist_ok=True)
+                    shutil.copy(path, dest_dir)
+                    print(f"{G}Downloaded to: {dest_dir}/{os.path.basename(path)}{X}")
+                except Exception as e:
+                    print(f"{R}Download failed: {e}{X}")
+                    print(f"{Y}Run termux-setup-storage once, then try again.{X}")
+            elif act == "2":
+                text = open(path, encoding="utf-8").read()
+                if path.endswith(".html"):
+                    text = re.sub(r"<style.*?</style>", "", text, flags=re.S)
+                    text = re.sub(r"<[^>]+>", "\n", text)
+                    text = re.sub(r"\n{3,}", "\n\n", text)
+                print("\n" + text)
+                input(f"{Y}Press Enter to continue...{X}")
+            else:
+                print(f"{R}Invalid choice, try again.{X}")
+
+
 while True:
     menu()
     ch=input(f"{Y}[~] Choose an option: {X}").strip()
     if ch in ("0","00"):
         print(f"{R}Bye!{X}"); break
     elif ch.isdigit() and 1<=int(ch)<=len(SECTORS):
-        sector_menu(int(ch),SECTORS[int(ch)-1])
+        reports_menu() if int(ch) == 17 else sector_menu(int(ch),SECTORS[int(ch)-1])
     else:
         print(f"{R}Invalid choice, try again.{X}")
