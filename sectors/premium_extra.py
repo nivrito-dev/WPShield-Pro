@@ -19,7 +19,7 @@ def run(base, domain):
             'solution_bn':'X-Powered-By header lukao.',
             'learning_bn':'PHP version janle oi version-er durbolota khonja jay.'})
     m = re.search(r'jquery(?:\.min)?\.js\?ver=([0-9.]+)', html, re.I)
-    if m and m.group(1) < '3.5':
+    if m and tuple(int(p) for p in m.group(1).split('.')) < (3, 5):
         findings.append({'title_en':f'Outdated jQuery {m.group(1)}','severity':'Medium',
             'evidence':'Old jQuery version in homepage source',
             'solution_en':'Update WordPress and themes to load a current jQuery.',

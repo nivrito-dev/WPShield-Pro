@@ -7,7 +7,7 @@ def _bye(sig, frame):
     raise SystemExit(0)
 signal.signal(signal.SIGINT, _bye)
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 import os, json
 def _history_lines():
     lines = []

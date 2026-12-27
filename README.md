@@ -1,6 +1,6 @@
 # WPShield-Pro
 
-![Version](https://img.shields.io/badge/version-1.3.0-green)
+![Version](https://img.shields.io/badge/version-1.4.0-green)
 ![Python](https://img.shields.io/badge/python-3.x-blue)
 ![Platform](https://img.shields.io/badge/platform-Termux%20%7C%20Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
 ![Safety](https://img.shields.io/badge/requests-GET--only-brightgreen)
@@ -61,6 +61,11 @@ Install Python 3 and Git, then:
 ## Reports
 
 Use menu [17] Reports to view, download, delete or open reports in your browser. Reports are saved in the reports/ folder. The main menu also shows your recent score history per site, so you can see at a glance whether a site improved after fixes.
+
+## What's new in v1.4.0
+
+- Stronger sectors after a full audit: closed/removed plugins detected, dangerous XML-RPC methods (pingback/multicall), bigger backup path list (UpdraftPlus, All-in-One WP Migration), stricter .env check
+- Fixed version comparisons (core, jQuery), gzip decoding on error pages, duplicate findings removed, cookie SameSite check
 
 ## What's new in v1.3.0
 

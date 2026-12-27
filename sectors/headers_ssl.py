@@ -61,9 +61,9 @@ def run(base):
                 'solution_bn':'Sob asset HTTPS diye load koro.',
                 'learning_bn':'Ekta HTTP asset thaklei puro page-er surokkha durbol hoy.'})
     cookie = lower.get('set-cookie','')
-    if cookie and ('secure' not in cookie.lower() or 'httponly' not in cookie.lower()):
-        findings.append({'title_en':'Cookie missing Secure or HttpOnly flag','severity':'Low',
-            'evidence':'Set-Cookie header lacks Secure and/or HttpOnly',
+    if cookie and any(f not in cookie.lower() for f in ('secure', 'httponly', 'samesite')):
+        findings.append({'title_en':'Cookie missing Secure, HttpOnly or SameSite flag','severity':'Low',
+            'evidence':'Set-Cookie header lacks: ' + ', '.join(f for f in ('Secure','HttpOnly','SameSite') if f.lower() not in cookie.lower()),
             'solution_en':'Set Secure and HttpOnly on all cookies.',
             'solution_bn':'Sob cookie-te Secure ar HttpOnly flag bosao.',
             'learning_bn':'Flag na thakle cookie churi kora sohoj hoy.'})

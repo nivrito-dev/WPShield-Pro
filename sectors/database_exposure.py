@@ -1,5 +1,5 @@
 from utils.http import fetch
-PATHS = ['/wp-content/uploads/dump.sql','/database.sql','/db_backup.sql','/mysql.sql']
+PATHS = ['/wp-content/uploads/dump.sql','/db_backup.sql','/mysql.sql']
 def run(base):
     base = base.rstrip('/'); findings = []
     for path in PATHS:

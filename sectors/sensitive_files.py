@@ -22,7 +22,10 @@ def run(base):
     base = base.rstrip('/'); findings = []
     for path, marker, sev, title in CHECKS:
         s, _, _, body = fetch(base + path)
-        if s == 200 and marker in body:
+        ok = marker in body
+        if path.startswith('/.env'):
+            ok = bool(__import__('re').search(r'(?m)^[A-Z_]+(KEY|PASSWORD|SECRET|DB_|TOKEN)[A-Z_]*=', body))
+        if s == 200 and ok:
             findings.append({'title_en':title,'severity':sev,
                 'evidence':base + path + ' returned 200 with sensitive content',
                 'solution_en':'Delete the file or block access immediately, then rotate exposed secrets.',

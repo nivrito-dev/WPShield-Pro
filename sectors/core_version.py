@@ -19,9 +19,13 @@ def run(base):
         s2, _, _, feed = fetch(base + '/?feed=rss2')
         m = re.search(r'wordpress\.org/\?v=([0-9.]+)', feed)
         if m: version = m.group(1)
+    if not version:
+        m = re.search(r'wp-includes/[^"\']*\?ver=([0-9]+\.[0-9]+(?:\.[0-9]+)?)', html)
+        if m: version = m.group(1)
     latest = latest_version()
     if version:
-        outdated = latest and version != latest
+        vt = lambda x: tuple(int(p) for p in x.split('.'))
+        outdated = latest and vt(version) < vt(latest)
         findings.append({
             'title_en': f'WordPress version {version}' + (f' (latest: {latest})' if latest else ''),
             'severity': 'Medium' if outdated else 'Info',

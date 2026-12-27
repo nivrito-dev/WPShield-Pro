@@ -23,7 +23,13 @@ def run(base):
             s3, _, _, body = fetch(f'https://api.wordpress.org/plugins/info/1.0/{slug}.json')
             try: latest = json.loads(body).get('version')
             except Exception: latest = None
-            if latest and vt(ver) < vt(latest):
+            if s3 == 404 or (s3 == 200 and not latest):
+                findings.append({'title_en':f'Plugin closed or removed from wordpress.org: {slug}','severity':'High',
+                    'evidence':'wordpress.org has no listing for this plugin, so it gets no security updates',
+                    'solution_en':'Replace it with a maintained alternative.',
+                    'solution_bn':'Chalu ache emon bikolp plugin diye bodlao.',
+                    'learning_bn':'Bondho plugin-e nirapotta update ashe na, jhuki thekei jay.'})
+            elif latest and vt(ver) < vt(latest):
                 findings.append({'title_en':f'Outdated plugin: {slug} v{ver} (latest v{latest})','severity':'High',
                     'evidence':'Compared with wordpress.org plugin directory',
                     'solution_en':'Update the plugin after a full backup, or remove it.',

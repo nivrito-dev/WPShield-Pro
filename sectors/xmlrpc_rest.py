@@ -1,5 +1,5 @@
 import json
-from utils.http import fetch
+from utils.http import fetch, fetch_post
 def run(base):
     base = base.rstrip('/'); findings = []
     s, _, _, body = fetch(base + '/xmlrpc.php')
@@ -9,6 +9,16 @@ def run(base):
             'solution_en':'Disable XML-RPC if no app or service needs it.',
             'solution_bn':'dorkar na hole XML-RPC bondh koro.',
             'learning_bn':'XML-RPC diye ekosathe onek password chesta kora jay.'})
+    if s == 200 and 'xml-rpc' in body.lower():
+        sp, methods = fetch_post(base + '/xmlrpc.php',
+            '<?xml version="1.0"?><methodCall><methodName>system.listMethods</methodName></methodCall>')
+        bad = [x for x in ('pingback.ping', 'system.multicall') if x in methods]
+        if bad:
+            findings.append({'title_en':'Dangerous XML-RPC methods open: ' + ', '.join(bad),'severity':'High',
+                'evidence':'system.listMethods shows: ' + ', '.join(bad),
+                'solution_en':'Disable pingback and multicall, or XML-RPC entirely.',
+                'solution_bn':'Pingback ar multicall bondh koro, ba puro XML-RPC-i bondh koro.',
+                'learning_bn':'Multicall diye ek request-e onek password chesta hoy, pingback diye DDoS.'})
     s2, _, _, body2 = fetch(base + '/wp-json/')
     try:
         ns = json.loads(body2).get('namespaces', [])

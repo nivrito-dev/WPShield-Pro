@@ -30,29 +30,6 @@ def run(base, domain):
         findings.append(F('Pingback header exposed (X-Pingback)', 'Low', lower['x-pingback'],
             'Remove the X-Pingback header and disable pingbacks.',
             'X-Pingback header soriye pingback bondh koro.', 'Pingback diye DDoS-e babohar kora jay.'))
-    srv = lower.get('server', '')
-    if re.search(r'(Apache|nginx|LiteSpeed|IIS)/[0-9]', srv):
-        findings.append(F('Server version disclosed', 'Low', 'Server: ' + srv,
-            'Hide the server version in server config.',
-            'Server version lukao.', 'Server version janle purono durbolota khonja sohoj hoy.'))
-    cookie = lower.get('set-cookie', '')
-    if cookie:
-        missing = [f for f in ('httponly', 'secure', 'samesite') if f not in cookie.lower()]
-        if missing:
-            findings.append(F('Cookie missing security flags: ' + ', '.join(missing), 'Medium',
-                'Set-Cookie header lacks: ' + ', '.join(missing),
-                'Set HttpOnly, Secure and SameSite on cookies.',
-                'Cookie-te HttpOnly, Secure, SameSite bosao.',
-                'Flag na thakole cookie churi ba onno site theke babohar hote pare.'))
-    if final.startswith('https://'):
-        mixed = re.findall(r'(?:src|href)="(http://[^"]+)"', html)
-        if mixed:
-            findings.append(F(f'Mixed content: {len(mixed)} HTTP resources on HTTPS page', 'Medium',
-                'Example: ' + mixed[0],
-                'Load every resource over HTTPS.',
-                'Sob resource HTTPS diye load koro.',
-                'HTTP resource diye page-er nirapotta bhenge jay, browser warning dey.'))
-
 
     # REST settings must not be public
     s3, _, _, body3 = fetch(base + '/wp-json/wp/v2/settings')
