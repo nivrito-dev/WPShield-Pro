@@ -20,7 +20,7 @@ def banner():
     for color,line in rows:
         center("".join(ch*2 for ch in line),color)
     print()
-    center("S H I E L D - P R O   v1.0.0",C)
+    center("S H I E L D - P R O   v1.1.0",C)
     center("-"*44,C)
     center("Github: github.com/nivrito-dev",G)
     center("Made For WordPress Security",M)
@@ -30,7 +30,7 @@ def menu():
     banner()
     box=cols()-2; inner=box-2; col=(inner-2)//2
     print(C+"╔"+"═"*inner+"╗"+X)
-    print(C+"║"+G+"WPShield-Pro v1.0.0 - SELECT SECTOR".center(inner)+C+"║"+X)
+    print(C+"║"+G+"WPShield-Pro v1.1.0 - SELECT SECTOR".center(inner)+C+"║"+X)
     print(C+"╠"+"═"*inner+"╣"+X)
     for i in range(0,len(SECTORS),2):
         l=f"[{i+1:02d}] {SECTORS[i]}"; r=f"[{i+2:02d}] {SECTORS[i+1]}" if i+1 < len(SECTORS) else ""
