@@ -64,7 +64,6 @@ Use menu [17] Reports to view, download, delete or open reports in your browser.
 
 ## What's new in v1.2.0
 
-- Automatic update check: the menu tells you when a newer version is on GitHub
 - Score history on the main menu: last scores per site with up/down change
 - Open HTML client reports directly in the browser from menu [17]
 - Clean Ctrl+C exit and a clear screen on the main menu

@@ -78,8 +78,6 @@ def menu():
         print(C+"║"+" "*inner+"║"+X)
     print(C+"║ "+R+"[00] Exit".ljust(inner-2)+X+C+" ║"+X)
     print(C+"╚"+"═"*inner+"╝"+X)
-    if _update["msg"]:
-        center(_update["msg"], Y)
     hist = _history_lines()
     if hist:
         print()
