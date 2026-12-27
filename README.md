@@ -2,6 +2,8 @@
 
 A safe, GET-only WordPress security scanner that runs on Termux (Android) and any computer with Python 3. It never changes anything on the target site. Every scan produces a client report (English, TXT + HTML) and a learning report (Banglish), with a security score out of 100.
 
+![WPShield-Pro main menu](screenshot.jpg)
+
 ## Install on Termux (first time)
 
 Open Termux and run these commands one by one:
