@@ -1,4 +1,4 @@
-import re
+import re, json
 from utils.http import fetch
 def run(base):
     base = base.rstrip('/'); findings = []
@@ -10,6 +10,17 @@ def run(base):
             'solution_en':'Keep WooCommerce and payment plugins updated first.',
             'solution_bn':'WooCommerce ar payment plugin sobar age update rakho.',
             'learning_bn':'Shop site-e takar tottho thake, tai jhuki beshi.'})
+        if m:
+            s3, _, _, body = fetch('https://api.wordpress.org/plugins/info/1.0/woocommerce.json')
+            try: latest = json.loads(body).get('version')
+            except Exception: latest = None
+            vt = lambda x: tuple(int(p) for p in x.split('.') if p.isdigit())
+            if latest and vt(m.group(1)) < vt(latest):
+                findings.append({'title_en':f'Outdated WooCommerce v{m.group(1)} (latest v{latest})','severity':'High',
+                    'evidence':'Compared with wordpress.org plugin directory',
+                    'solution_en':'Update WooCommerce first, after a full backup and staging test.',
+                    'solution_bn':'Full backup ar staging test-er por WooCommerce update koro.',
+                    'learning_bn':'Shop plugin purono mane customer ar payment tottho jhukite.'})
         s2, final, _, _ = fetch(base + '/my-account/')
         if s2 == 200 and final.startswith('http://'):
             findings.append({'title_en':'Customer account page over HTTP','severity':'High',

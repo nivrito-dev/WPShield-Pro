@@ -24,6 +24,16 @@ def run(base):
                 'solution_en':f'Add the {h} header via server config or a security plugin.',
                 'solution_bn':f'Server config ba security plugin diye {h} header jog koro.',
                 'learning_bn':f'{h} browser-ke bole dey kibhabe surokshit thakte hobe.'})
+    hsts = lower.get('strict-transport-security', '')
+    if hsts:
+        import re as _r2
+        mm = _r2.search(r'max-age=(\d+)', hsts)
+        if not mm or int(mm.group(1)) < 31536000:
+            findings.append({'title_en':'Weak HSTS policy','severity':'Low',
+                'evidence':'Strict-Transport-Security: ' + hsts,
+                'solution_en':'Set HSTS max-age to at least 31536000 with includeSubDomains.',
+                'solution_bn':'HSTS max-age kompokkhe 31536000 ar includeSubDomains dao.',
+                'learning_bn':'Chhoto max-age hole browser taratari HTTPS badhjota bhule jay.'})
     import re
     if 'server' in lower and re.search(r'[0-9]+\.[0-9]+', lower['server']):
         findings.append({'title_en':'Server version disclosed','severity':'Low',
