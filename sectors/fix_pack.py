@@ -40,6 +40,9 @@ def generate(domain):
         php.append("add_filter('rest_endpoints', function($e){ unset($e['/wp/v2/users'], $e['/wp/v2/users/(?P<id>[\\d]+)']); return $e; });")
         php.append("add_action('template_redirect', function(){ if (is_author() && !is_user_logged_in()) { wp_safe_redirect(home_url()); exit; } });")
         applied.append(('CAREFUL', 'Username enumeration bondho (author page bondho hobe)'))
+    if has('sitemap'):
+        php.append("add_filter('wp_sitemaps_add_provider', function($p, $name){ return $name === 'users' ? false : $p; }, 10, 2);")
+        applied.append(('SAFE', 'Users sitemap bondho'))
     if has('REST API settings'):
         php.append("add_filter('rest_endpoints', function($e){ if (!current_user_can('manage_options')) { unset($e['/wp/v2/settings']); } return $e; });")
         applied.append(('SAFE', 'REST settings shudhu admin-er jonno'))
@@ -62,7 +65,8 @@ def generate(domain):
         if has('Missing security header: ' + h) or (h == 'Strict-Transport-Security' and has('Weak HSTS')):
             htaccess.append(rule); applied.append(('SAFE', h + ' header jog'))
             val = rule.split('"')[1]
-            php_headers.append(f"header('{h}: {val}');")
+            hname = 'Content-Security-Policy-Report-Only' if h == 'Content-Security-Policy' else h
+            php_headers.append(f"header('{hname}: {val}');")
     if has('Missing security header: Content-Security-Policy', 'Weak Content-Security'):
         htaccess.append('# CSP prothome Report-Only: kichu bhangbe na, shudhu report asbe.')
         htaccess.append('# 1 soptaho dekhe thik thakole "Content-Security-Policy-Report-Only" bodle "Content-Security-Policy" koro.')
